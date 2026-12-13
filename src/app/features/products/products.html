@@ -1,0 +1,548 @@
+<div class="products-page">
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>
+        Products
+      </h1>
+
+      <p>
+        Manage your products and inventory
+      </p>
+
+    </div>
+
+    @if (isAdmin) {
+
+    <button
+      class="primary-button"
+      (click)="addProduct()">
+
+      + Add Product
+
+    </button>
+
+    }
+
+  </div>
+
+  <app-toast
+    [message]="successMessage"
+    type="success"
+    (closed)="successMessage = ''">
+  </app-toast>
+
+  <app-toast
+    [message]="errorMessage"
+    type="error"
+    (closed)="errorMessage = ''">
+  </app-toast>
+
+  <div class="filters-card">
+
+    <div class="search-box">
+
+      <span class="search-icon">
+        🔍
+      </span>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        (input)="applyFilters()"
+        placeholder="Search products or brands..." />
+
+    </div>
+
+    <select
+      [(ngModel)]="selectedStatus"
+      (change)="applyFilters()">
+
+      <option value="">
+        All Status
+      </option>
+
+      <option value="Active">
+        Active
+      </option>
+
+      <option value="Inactive">
+        Inactive
+      </option>
+
+    </select>
+
+    <select
+      [(ngModel)]="selectedBrand"
+      (change)="applyFilters()">
+
+      <option value="">
+        All Brands
+      </option>
+
+      @for (
+        brand of availableBrands;
+        track brand
+      ) {
+
+      <option [value]="brand">
+        {{ brand }}
+      </option>
+
+      }
+
+    </select>
+
+    <select
+      [(ngModel)]="selectedCategory"
+      (change)="applyFilters()">
+
+      <option value="">
+        All Categories
+      </option>
+
+      @for (
+        category of categories;
+        track category.id
+      ) {
+
+      <option [value]="category.id">
+        {{ category.name }}
+      </option>
+
+      }
+
+    </select>
+
+    <select
+      [(ngModel)]="sortBy"
+      (change)="sortProducts()">
+
+      <option value="">
+        Sort By
+      </option>
+
+      <option value="name">
+        Name
+      </option>
+
+      <option value="price">
+        Price
+      </option>
+
+      <option value="stock">
+        Stock
+      </option>
+
+    </select>
+
+    @if (sortBy) {
+
+    <button
+      type="button"
+      class="sort-direction-button"
+      (click)="toggleSortDirection()"
+      [title]="
+        sortDirection === 'asc'
+          ? 'Sort descending'
+          : 'Sort ascending'
+      ">
+
+      {{ sortDirection === 'asc' ? '↑' : '↓' }}
+
+    </button>
+
+    }
+
+    <select
+      [(ngModel)]="pageSize"
+      (change)="changePageSize()">
+
+      <option [ngValue]="5">
+        5 per page
+      </option>
+
+      <option [ngValue]="10">
+        10 per page
+      </option>
+
+      <option [ngValue]="20">
+        20 per page
+      </option>
+
+      <option [ngValue]="50">
+        50 per page
+      </option>
+
+    </select>
+
+  </div>
+
+  @if (isLoading) {
+
+  <div class="state-card">
+
+    <div class="loading-icon">
+      ⟳
+    </div>
+
+    <h3>
+      Loading products...
+    </h3>
+
+    <p>
+      Please wait while products are being loaded.
+    </p>
+
+  </div>
+
+  } @else {
+
+  <div class="products-summary">
+
+    <div>
+
+      <strong>
+        {{ filteredProducts.length }}
+      </strong>
+
+      <span>
+        products found
+      </span>
+
+    </div>
+
+  </div>
+
+  @if (filteredProducts.length === 0) {
+
+  <div class="state-card">
+
+    <div class="empty-icon">
+      📦
+    </div>
+
+    <h3>
+      No products found
+    </h3>
+
+    <p>
+      Try changing your search or filters.
+    </p>
+
+    @if (isAdmin) {
+
+    <button
+      class="primary-button"
+      (click)="addProduct()">
+
+      + Add Product
+
+    </button>
+
+    }
+
+  </div>
+
+  } @else {
+
+  <div class="products-card">
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>
+              Product
+            </th>
+
+            <th>
+              Brand
+            </th>
+
+            <th>
+              Price
+            </th>
+
+            <th>
+              Stock
+            </th>
+
+            <th>
+              Status
+            </th>
+
+            <th>
+              Actions
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @for (
+            product of paginatedProducts;
+            track product.id
+          ) {
+
+          <tr>
+
+            <td>
+
+              <div class="product-cell">
+
+                <div class="product-icon">
+                  📦
+                </div>
+
+                <div>
+
+                  <strong>
+                    {{ product.name }}
+                  </strong>
+
+                  <span>
+                    ID: #{{ product.id }}
+                  </span>
+
+                </div>
+
+              </div>
+
+            </td>
+
+            <td>
+
+              <span class="brand-name">
+
+                {{
+                  product.brandName ||
+                  product.brand ||
+                  '-'
+                }}
+
+              </span>
+
+            </td>
+
+            <td>
+
+              <strong class="price">
+                ₹{{ product.price | number }}
+              </strong>
+
+            </td>
+
+            <td>
+
+              <span class="stock-value">
+                {{ product.stock }}
+              </span>
+
+              <span class="stock-label">
+                units
+              </span>
+
+            </td>
+
+            <td>
+
+              @if (isAdmin) {
+
+              <button
+                type="button"
+                class="status"
+                [class.active]="
+                  getProductStatus(product) === 'Active'
+                "
+                [class.inactive]="
+                  getProductStatus(product) === 'Inactive'
+                "
+                [disabled]="product.stock <= 5"
+                (click)="toggleStatus(product)"
+                [title]="
+                  product.stock <= 5
+                    ? 'Stock is 5 or below'
+                    : 'Click to change status'
+                ">
+
+                {{ getProductStatus(product) }}
+
+              </button>
+
+              } @else {
+
+              <span
+                class="status"
+                [class.active]="
+                  getProductStatus(product) === 'Active'
+                "
+                [class.inactive]="
+                  getProductStatus(product) === 'Inactive'
+                ">
+
+                {{ getProductStatus(product) }}
+
+              </span>
+
+              }
+
+            </td>
+
+            <td>
+
+              <div class="action-buttons">
+
+                <button
+                  class="action-button view-action"
+                  title="View Product"
+                  (click)="viewProduct(product.id)">
+
+                  View
+
+                </button>
+
+                @if (isAdmin) {
+
+                <button
+                  class="action-button edit-action"
+                  title="Edit Product"
+                  (click)="editProduct(product.id)">
+
+                  Edit
+
+                </button>
+
+                <button
+                  class="action-button delete-action"
+                  title="Delete Product"
+                  (click)="deleteProduct(product.id)">
+
+                  Delete
+
+                </button>
+
+                }
+
+              </div>
+
+            </td>
+
+          </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div class="pagination">
+
+      <div class="pagination-info">
+
+        Showing
+
+        <strong>
+          {{
+            filteredProducts.length === 0
+              ? 0
+              : ((currentPage - 1) * pageSize) + 1
+          }}
+        </strong>
+
+        -
+
+        <strong>
+          {{
+            Math.min(
+              currentPage * pageSize,
+              filteredProducts.length
+            )
+          }}
+        </strong>
+
+        of
+
+        <strong>
+          {{ filteredProducts.length }}
+        </strong>
+
+        products
+
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          class="pagination-button"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()">
+
+          Previous
+
+        </button>
+
+        @for (
+          page of pageNumbers;
+          track page
+        ) {
+
+        <button
+          class="pagination-number"
+          [class.page-active]="
+            currentPage === page
+          "
+          (click)="goToPage(page)">
+
+          {{ page }}
+
+        </button>
+
+        }
+
+        <button
+          class="pagination-button"
+          [disabled]="currentPage === totalPages"
+          (click)="nextPage()">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+  }
+
+  @if (showDeleteDialog) {
+
+  <app-confirm-dialog
+    title="Delete Product"
+    [message]="
+      'Are you sure you want to delete ' +
+      selectedProductName +
+      '?'
+    "
+    (confirmed)="confirmDelete()"
+    (cancelled)="closeDeleteDialog()">
+
+  </app-confirm-dialog>
+
+  }
+
+</div>

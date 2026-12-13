@@ -1,0 +1,724 @@
+<div class="dashboard">
+
+  <!-- PAGE HEADER -->
+
+  <div class="page-header">
+
+    <div>
+      <h1>Dashboard</h1>
+      <p>Overview of your product management system</p>
+    </div>
+
+    <button
+      class="primary-button"
+      (click)="addProduct()">
+      + Add Product
+    </button>
+
+  </div>
+
+
+  <!-- ERROR MESSAGE -->
+
+  @if (errorMessage) {
+
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+
+  }
+
+
+  <!-- LOADING -->
+
+  @if (isLoading) {
+
+    <div class="loading">
+      Loading dashboard...
+    </div>
+
+  }
+
+
+  <!-- DASHBOARD CONTENT -->
+
+  @if (!isLoading) {
+
+
+    <!-- ============================== -->
+    <!-- STATISTICS -->
+    <!-- ============================== -->
+
+    <div class="stats-grid">
+
+
+      <!-- INVENTORY VALUE -->
+
+      <div class="stat-card">
+
+        <div class="stat-icon">
+          ₹
+        </div>
+
+        <div>
+          <span>Inventory Value</span>
+
+          <h2>
+            ₹{{ totalInventoryValue | number }}
+          </h2>
+        </div>
+
+      </div>
+
+
+      <!-- TOTAL PRODUCTS -->
+
+      <div class="stat-card">
+
+        <div class="stat-icon">
+          📦
+        </div>
+
+        <div>
+          <span>Total Products</span>
+
+          <h2>
+            {{ totalProducts }}
+          </h2>
+        </div>
+
+      </div>
+
+
+      <!-- ACTIVE PRODUCTS -->
+
+      <div class="stat-card">
+
+        <div class="stat-icon">
+          ✓
+        </div>
+
+        <div>
+          <span>Active Products</span>
+
+          <h2>
+            {{ activeProducts }}
+          </h2>
+        </div>
+
+      </div>
+
+
+      <!-- TOTAL STOCK -->
+
+      <div class="stat-card">
+
+        <div class="stat-icon">
+          📊
+        </div>
+
+        <div>
+          <span>Total Stock</span>
+
+          <h2>
+            {{ totalStock }}
+          </h2>
+        </div>
+
+      </div>
+
+
+      <!-- LOW STOCK -->
+
+      <div class="stat-card warning">
+
+        <div class="stat-icon">
+          ⚠
+        </div>
+
+        <div>
+          <span>Low Stock</span>
+
+          <h2>
+            {{ lowStockProducts }}
+          </h2>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ============================== -->
+    <!-- QUICK ACTIONS -->
+    <!-- ============================== -->
+
+    <div class="quick-actions-card">
+
+      <div class="quick-actions-header">
+
+        <div>
+
+          <h2>
+            Quick Actions
+          </h2>
+
+          <p>
+            Common product management actions
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="quick-actions-list">
+
+
+        <!-- ADD PRODUCT -->
+
+        <button
+          class="quick-action"
+          (click)="addProduct()">
+
+          <div class="quick-action-icon add-icon">
+            +
+          </div>
+
+          <div>
+
+            <strong>
+              Add Product
+            </strong>
+
+            <span>
+              Create a new product
+            </span>
+
+          </div>
+
+          <span class="quick-action-arrow">
+            →
+          </span>
+
+        </button>
+
+
+        <!-- VIEW PRODUCTS -->
+
+        <button
+          class="quick-action"
+          (click)="viewAllProducts()">
+
+          <div class="quick-action-icon products-action-icon">
+            📦
+          </div>
+
+          <div>
+
+            <strong>
+              View Products
+            </strong>
+
+            <span>
+              Manage your products
+            </span>
+
+          </div>
+
+          <span class="quick-action-arrow">
+            →
+          </span>
+
+        </button>
+
+
+      </div>
+
+    </div>
+
+
+    <!-- ============================== -->
+    <!-- MAIN CONTENT GRID -->
+    <!-- ============================== -->
+
+    <div class="content-grid">
+
+
+      <!-- ============================== -->
+      <!-- LATEST PRODUCTS -->
+      <!-- ============================== -->
+
+      <div class="dashboard-card latest-products-card">
+
+
+        <!-- HEADER -->
+
+        <div class="latest-products-header">
+
+          <div>
+
+            <div class="section-title-row">
+
+              <div class="section-icon">
+                ✨
+              </div>
+
+              <div>
+
+                <h2>
+                  Latest Products
+                </h2>
+
+                <p>
+                  Recently available products
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <button
+            class="latest-view-button"
+            (click)="viewAllProducts()">
+
+            View All →
+
+          </button>
+
+        </div>
+
+
+        <!-- PRODUCT LIST -->
+
+        <div class="latest-products-list">
+
+
+          @for (product of latestProducts; track product.id) {
+
+            <div
+              class="latest-product-item"
+              (click)="viewProduct(product.id)">
+
+
+              <!-- PRODUCT ICON -->
+
+              <div class="latest-product-icon">
+                📦
+              </div>
+
+
+              <!-- PRODUCT INFORMATION -->
+
+              <div class="latest-product-info">
+
+                <strong>
+                  {{ product.name }}
+                </strong>
+
+                <span>
+                  {{ getBrand(product) }}
+                </span>
+
+              </div>
+
+
+              <!-- PRODUCT DETAILS -->
+
+              <div class="latest-product-details">
+
+                <div class="latest-price">
+                  ₹{{ product.price | number }}
+                </div>
+
+                <div class="latest-stock">
+                  Stock: {{ product.stock }}
+                </div>
+
+              </div>
+
+
+            </div>
+
+          }
+
+
+          <!-- NO PRODUCTS -->
+
+          @if (latestProducts.length === 0) {
+
+            <div class="empty-dashboard">
+
+              <div class="empty-icon">
+                📦
+              </div>
+
+              <p>
+                No products available.
+              </p>
+
+              <button
+                class="primary-button"
+                (click)="addProduct()">
+
+                + Add Product
+
+              </button>
+
+            </div>
+
+          }
+
+
+        </div>
+
+      </div>
+
+
+      <!-- ============================== -->
+      <!-- PRODUCT OVERVIEW -->
+      <!-- ============================== -->
+
+      <div class="dashboard-card product-overview-card">
+
+
+        <!-- HEADER -->
+
+        <div class="product-overview-header">
+
+          <div class="overview-title">
+
+            <div class="overview-icon">
+              📊
+            </div>
+
+            <div>
+
+              <h2>
+                Product Overview
+              </h2>
+
+              <p>
+                Overall product and inventory summary
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <button
+            class="overview-view-button"
+            (click)="viewAllProducts()">
+
+            View All →
+
+          </button>
+
+        </div>
+
+
+        <!-- OVERVIEW STATISTICS -->
+
+        <div class="overview-stats">
+
+
+          <!-- TOTAL PRODUCTS -->
+   
+          <div class="overview-stat">
+
+            <div class="overview-stat-icon products-icon">
+              📦
+            </div>
+
+            <div>
+
+              <span>
+                Total Products
+              </span>
+
+              <strong>
+                {{ totalProducts }}
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <!-- ACTIVE PRODUCTS -->
+
+          <div class="overview-stat">
+
+            <div class="overview-stat-icon active-icon">
+              ✓
+            </div>
+
+            <div>
+
+              <span>
+                Active Products
+              </span>
+
+              <strong>
+                {{ activeProducts }}
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <!-- LOW STOCK -->
+
+          <div class="overview-stat">
+
+            <div class="overview-stat-icon low-icon">
+              ⚠
+            </div>
+
+            <div>
+
+              <span>
+                Low Stock
+              </span>
+
+              <strong>
+                {{ lowStockProducts }}
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <!-- INVENTORY VALUE -->
+
+          <div class="overview-stat">
+
+            <div class="overview-stat-icon value-icon">
+              ₹
+            </div>
+
+            <div>
+
+              <span>
+                Inventory Value
+              </span>
+
+              <strong>
+                ₹{{ totalInventoryValue | number }}
+              </strong>
+
+            </div>
+
+          </div>
+
+
+        </div>
+
+
+        <!-- INVENTORY STATUS -->
+
+        <div class="inventory-status-section">
+
+
+          <!-- STATUS HEADER -->
+
+          <div class="inventory-status-header">
+
+            <div>
+
+              <h3>
+                Inventory Status
+              </h3>
+
+              <span>
+                Current product availability
+              </span>
+
+            </div>
+
+
+            <strong class="active-percentage">
+
+              {{
+                totalProducts > 0
+                  ? ((activeProducts / totalProducts) * 100 | number:'1.0-0')
+                  : 0
+              }}%
+
+            </strong>
+
+          </div>
+
+
+          <!-- PROGRESS BAR -->
+
+          <div class="inventory-progress">
+
+            <div
+              class="inventory-progress-active"
+              [style.width.%]="
+                totalProducts > 0
+                  ? (activeProducts / totalProducts) * 100
+                  : 0
+              ">
+            </div>
+
+          </div>
+
+
+          <!-- STATUS LEGEND -->
+
+          <div class="inventory-legend">
+
+
+            <!-- ACTIVE -->
+
+            <div class="legend-item">
+
+              <span class="legend-dot active-dot"></span>
+
+              <span>
+                Active
+              </span>
+
+              <strong>
+                {{ activeProducts }}
+              </strong>
+
+            </div>
+
+
+            <!-- LOW STOCK -->
+
+            <div class="legend-item">
+
+              <span class="legend-dot low-dot"></span>
+
+              <span>
+                Low Stock
+              </span>
+
+              <strong>
+                {{ lowStockProducts }}
+              </strong>
+
+            </div>
+
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ============================== -->
+      <!-- LOW STOCK -->
+      <!-- ============================== -->
+
+      <div class="dashboard-card low-stock-card">
+
+
+        <!-- HEADER -->
+
+        <div class="card-header">
+
+          <div>
+
+            <h2>
+              Low Stock
+            </h2>
+
+            <p>
+              Products that need attention
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- LOW STOCK PRODUCTS -->
+
+        @for (
+          product of lowStockProductList.slice(0, 5);
+          track product.id
+        ) {
+
+          <div
+            class="low-stock-item"
+            (click)="viewProduct(product.id)">
+
+
+            <!-- PRODUCT INFORMATION -->
+
+            <div>
+
+              <strong>
+                {{ product.name }}
+              </strong>
+
+              <span>
+                Only {{ product.stock }} units left
+              </span>
+
+            </div>
+
+
+            <!-- STOCK COUNT -->
+
+            <span
+              [class.stock-danger]="product.stock <= 2"
+              [class.stock-warning]="product.stock > 2">
+
+              {{ product.stock }}
+
+            </span>
+
+
+          </div>
+
+        }
+
+
+        <!-- NO LOW STOCK PRODUCTS -->
+
+        @if (lowStockProductList.length === 0) {
+
+          <div class="low-stock-empty">
+
+            <div class="low-stock-empty-icon">
+              ✓
+            </div>
+
+            <div>
+
+              <strong>
+                All products are sufficiently stocked.
+              </strong>
+
+              <span>
+                No low-stock products found.
+              </span>
+
+            </div>
+
+          </div>
+
+        }
+
+
+      </div>
+
+
+    </div>
+
+  }
+
+</div>

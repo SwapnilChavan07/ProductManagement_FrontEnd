@@ -1,0 +1,28 @@
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2000;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 18px;
+  border-radius: 8px;
+
+  background: #16a34a;
+  color: white;
+
+  font-size: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.toast.error {
+  background: #dc2626;
+}
+
+.icon {
+  font-weight: bold;
+  font-size: 16px;
+}

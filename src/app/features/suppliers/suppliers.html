@@ -1,0 +1,387 @@
+<div class="suppliers-page">
+
+  <div class="page-header">
+
+    <div>
+      <h1>Suppliers</h1>
+      <p>Manage product suppliers</p>
+    </div>
+
+    <button
+      class="primary-button"
+      (click)="openAddForm()">
+      + Add Supplier
+    </button>
+
+  </div>
+
+
+  @if (errorMessage) {
+
+    <div class="message error-message">
+      {{ errorMessage }}
+    </div>
+
+  }
+
+  @if (successMessage) {
+
+    <div class="message success-message">
+      {{ successMessage }}
+    </div>
+
+  }
+
+
+  <div class="filters-card">
+
+    <div class="search-box">
+
+      <span>🔍</span>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        (input)="applySearch()"
+        placeholder="Search suppliers..." />
+
+    </div>
+
+  </div>
+
+
+  @if (isLoading) {
+
+    <div class="state-card">
+
+      <div class="state-icon">⟳</div>
+
+      <h3>Loading suppliers...</h3>
+
+      <p>
+        Please wait while suppliers are being loaded.
+      </p>
+
+    </div>
+
+  } @else {
+
+    <div class="suppliers-summary">
+
+      <strong>
+        {{ filteredSuppliers.length }}
+      </strong>
+
+      <span>
+        suppliers found
+      </span>
+
+    </div>
+
+
+    @if (filteredSuppliers.length === 0) {
+
+      <div class="state-card">
+
+        <div class="state-icon">
+          🏢
+        </div>
+
+        <h3>No suppliers found</h3>
+
+        <p>
+          Add a supplier to get started.
+        </p>
+
+      </div>
+
+    } @else {
+
+      <div class="suppliers-card">
+
+        <div class="table-container">
+
+          <table>
+
+            <thead>
+
+              <tr>
+                <th>ID</th>
+                <th>SUPPLIER</th>
+                <th>EMAIL</th>
+                <th>PHONE</th>
+                <th>PRODUCTS</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for (
+                supplier of filteredSuppliers;
+                track supplier.id
+              ) {
+
+                <tr>
+
+                  <td>
+                    #{{ supplier.id }}
+                  </td>
+
+                  <td>
+
+                    <div class="supplier-cell">
+
+                      <div class="supplier-icon">
+                        🏢
+                      </div>
+
+                      <strong>
+                        {{ supplier.name }}
+                      </strong>
+
+                    </div>
+
+                  </td>
+
+                  <td>
+                    {{ supplier.email }}
+                  </td>
+
+                  <td>
+                    {{ supplier.phone }}
+                  </td>
+
+                  <td>
+                    {{ supplier.productCount }}
+                  </td>
+
+                  <td>
+
+                    <button
+                      type="button"
+                      class="status-button"
+                      [class.active]="supplier.isActive"
+                      [class.inactive]="!supplier.isActive"
+                      (click)="toggleStatus(supplier)">
+
+                      {{
+                        supplier.isActive
+                          ? 'Active'
+                          : 'Inactive'
+                      }}
+
+                    </button>
+
+                  </td>
+
+                  <td>
+
+                    <div class="action-buttons">
+
+                      <button
+                        type="button"
+                        class="action-button edit-action"
+                        (click)="openEditForm(supplier.id)">
+
+                        Edit
+
+                      </button>
+
+                      <button
+                        type="button"
+                        class="action-button delete-action"
+                        (click)="deleteSupplier(supplier.id)">
+
+                        Delete
+
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    }
+
+  }
+
+
+  <!-- ADD / EDIT MODAL -->
+
+  @if (showForm) {
+
+    <div
+      class="modal-overlay"
+      (click)="closeForm()">
+
+      <div
+        class="modal-card"
+        (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+
+          <div>
+
+            <h2>
+
+              {{
+                isEditMode
+                  ? 'Edit Supplier'
+                  : 'Add Supplier'
+              }}
+
+            </h2>
+
+            <p>
+
+              {{
+                isEditMode
+                  ? 'Update supplier information'
+                  : 'Create a new product supplier'
+              }}
+
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            class="close-button"
+            (click)="closeForm()">
+
+            ×
+
+          </button>
+
+        </div>
+
+
+        <div class="modal-body">
+
+          @if (errorMessage) {
+
+            <div class="form-error">
+              {{ errorMessage }}
+            </div>
+
+          }
+
+
+          <!-- Supplier Name -->
+
+          <div class="form-group">
+
+            <label>
+              Supplier Name <span>*</span>
+            </label>
+
+            <input
+              type="text"
+              [(ngModel)]="supplier.name"
+              placeholder="Enter supplier name" />
+
+          </div>
+
+
+          <!-- Email -->
+
+          <div class="form-group">
+
+            <label>
+              Email <span>*</span>
+            </label>
+
+            <input
+              type="email"
+              [(ngModel)]="supplier.email"
+              placeholder="Enter email address" />
+
+          </div>
+
+
+          <!-- Phone -->
+
+          <div class="form-group">
+
+            <label>
+              Phone <span>*</span>
+            </label>
+
+            <input
+              type="text"
+              [(ngModel)]="supplier.phone"
+              placeholder="Enter phone number" />
+
+          </div>
+
+
+          <!-- Address -->
+
+          <div class="form-group">
+
+            <label>
+              Address
+            </label>
+
+            <textarea
+              rows="3"
+              [(ngModel)]="supplier.address"
+              placeholder="Enter supplier address">
+            </textarea>
+
+          </div>
+
+
+          <div class="form-actions">
+
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="closeForm()"
+              [disabled]="isSaving">
+
+              Cancel
+
+            </button>
+
+            <button
+              type="button"
+              class="save-button"
+              (click)="saveSupplier()"
+              [disabled]="isSaving">
+
+              {{
+                isSaving
+                  ? 'Saving...'
+                  : isEditMode
+                    ? 'Update Supplier'
+                    : 'Create Supplier'
+              }}
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

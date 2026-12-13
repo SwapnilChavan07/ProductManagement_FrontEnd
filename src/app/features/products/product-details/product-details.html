@@ -1,0 +1,155 @@
+<div class="product-details-page">
+
+  @if (isLoading) {
+
+    <div class="loading">
+      Loading product details...
+    </div>
+
+  }
+
+  @if (errorMessage && !isLoading) {
+
+    <div class="error-state">
+
+      <div class="error-icon">
+        ⚠️
+      </div>
+
+      <h2>
+        {{ errorMessage }}
+      </h2>
+
+      <p>
+        The requested product could not be loaded.
+      </p>
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="goBack()">
+
+        ← Back to Products
+
+      </button>
+
+    </div>
+
+  }
+
+  @if (!isLoading && !errorMessage && product) {
+
+    <div class="page-header">
+
+      <div>
+
+        <h1>Product Details</h1>
+
+        <p>
+          View product information
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="goBack()">
+
+        ← Back to Products
+
+      </button>
+
+    </div>
+
+    <div class="details-card">
+
+      <div class="product-header">
+
+        <div class="product-icon">
+          📦
+        </div>
+
+        <div>
+
+          <h2>
+            {{ product.name }}
+          </h2>
+
+          <p>
+            Product ID: {{ product.id }}
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+          <span class="label">
+            Product Name
+          </span>
+
+          <span class="value">
+            {{ product.name }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Brand
+          </span>
+
+          <span class="value">
+            {{ product.brandName || '-' }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Price
+          </span>
+
+          <span class="value">
+            ₹{{ product.price }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Stock
+          </span>
+
+          <span class="value">
+            {{ product.stock }}
+          </span>
+
+        </div>
+
+        <div class="detail-item full-width">
+
+          <span class="label">
+            Description
+          </span>
+
+          <span class="value">
+            {{ product.description || 'No description available.' }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

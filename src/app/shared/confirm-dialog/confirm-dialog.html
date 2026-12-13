@@ -1,0 +1,27 @@
+<div class="dialog-overlay">
+
+  <div class="dialog">
+
+    <h3>{{ title }}</h3>
+
+    <p>{{ message }}</p>
+
+    <div class="dialog-actions">
+
+      <button
+        class="cancel-button"
+        (click)="cancel()">
+        Cancel
+      </button>
+
+      <button
+        class="delete-button"
+        (click)="confirm()">
+        Delete
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

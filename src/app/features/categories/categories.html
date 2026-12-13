@@ -1,0 +1,308 @@
+<div class="categories-page">
+
+  <!-- Header -->
+
+  <div class="page-header">
+    <div>
+      <h1>Categories</h1>
+      <p>Manage product categories</p>
+    </div>
+
+    <button type="button" class="primary-button" (click)="openAddForm()">
+      + Add Category
+    </button>
+  </div>
+
+
+  <!-- Messages -->
+
+  @if (errorMessage && !isFormOpen) {
+  <div class="message error-message">
+    {{ errorMessage }}
+  </div>
+  }
+
+  @if (successMessage) {
+  <div class="message success-message">
+    {{ successMessage }}
+  </div>
+  }
+
+
+  <!-- Search -->
+
+  <div class="filters-card">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+
+      <input type="text" [(ngModel)]="searchText" (input)="applySearch()" placeholder="Search categories..." />
+    </div>
+  </div>
+
+
+  <!-- Loading -->
+
+  @if (isLoading) {
+
+  <div class="state-card">
+    <div class="loading-icon">⟳</div>
+
+    <h3>Loading categories...</h3>
+
+    <p>
+      Please wait while categories are being loaded.
+    </p>
+  </div>
+
+  } @else {
+
+  <!-- Summary -->
+
+  <div class="categories-summary">
+    <strong>{{ filteredCategories.length }}</strong>
+    <span>categories found</span>
+  </div>
+
+
+  <!-- Empty State -->
+
+  @if (filteredCategories.length === 0) {
+
+  <div class="state-card">
+
+    <div class="empty-icon">📁</div>
+
+    <h3>No categories found</h3>
+
+    <p>
+      Try a different search or add a new category.
+    </p>
+
+    <button type="button" class="primary-button" (click)="openAddForm()">
+      + Add Category
+    </button>
+
+  </div>
+
+  } @else {
+
+  <!-- Categories Table -->
+
+  <div class="categories-card">
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Category Name</th>
+            <th>Description</th>
+            <th>Products</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (
+          category of filteredCategories;
+          track category.id
+          ) {
+
+          <tr>
+
+            <td>
+              #{{ category.id }}
+            </td>
+
+
+            <td>
+              <div class="category-cell">
+
+                <div class="category-icon">
+                  📁
+                </div>
+
+                <strong>
+                  {{ category.name }}
+                </strong>
+
+              </div>
+            </td>
+
+
+            <td>
+              <span class="description">
+                {{ category.description || '-' }}
+              </span>
+            </td>
+
+
+            <td>
+              <span class="product-count">
+                {{ category.productCount ?? 0 }}
+              </span>
+            </td>
+
+
+            <td>
+
+              <button type="button" class="status-button" [class.active]="category.isActive"
+                [class.inactive]="!category.isActive" (click)="toggleCategoryStatus(category)">
+
+                {{ category.isActive ? 'Active' : 'Inactive' }}
+
+              </button>
+
+            </td>
+
+
+            <td>
+
+              <div class="action-buttons">
+
+                <button type="button" class="action-button edit-action" (click)="openEditForm(category.id)">
+                  Edit
+                </button>
+
+                <button type="button" class="action-button delete-action" (click)="deleteCategory(category.id)">
+                  Delete
+                </button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  }
+
+  }
+
+
+  <!-- Add / Edit Modal -->
+
+  @if (isFormOpen) {
+
+  <div class="modal-overlay" (click)="closeForm()">
+
+    <div class="category-modal" (click)="$event.stopPropagation()">
+
+
+      <!-- Modal Header -->
+
+      <div class="modal-header">
+
+        <div>
+
+          <h2>
+            {{
+            isEditMode
+            ? 'Edit Category'
+            : 'Add Category'
+            }}
+          </h2>
+
+          <p>
+            {{
+            isEditMode
+            ? 'Update category information'
+            : 'Create a new product category'
+            }}
+          </p>
+
+        </div>
+
+        <button type="button" class="close-button" (click)="closeForm()">
+          ×
+        </button>
+
+      </div>
+
+
+      <!-- Modal Body -->
+
+      <div class="modal-body">
+
+        @if (errorMessage) {
+        <div class="form-error">
+          {{ errorMessage }}
+        </div>
+        }
+
+
+        <!-- Name -->
+
+        <div class="form-group">
+
+          <label>
+            Category Name
+            <span>*</span>
+          </label>
+
+          <input type="text" [(ngModel)]="categoryForm.name" placeholder="Enter category name" maxlength="100" />
+
+        </div>
+
+
+        <!-- Description -->
+
+        <div class="form-group">
+
+          <label>
+            Description
+          </label>
+
+          <textarea [(ngModel)]="categoryForm.description" placeholder="Enter category description" rows="4"
+            maxlength="500"></textarea>
+
+        </div>
+
+      </div>
+
+
+      <!-- Modal Footer -->
+
+      <div class="modal-footer">
+
+        <button type="button" class="cancel-button" [disabled]="isSaving" (click)="closeForm()">
+          Cancel
+        </button>
+
+
+        <button type="button" class="save-button" [disabled]="isSaving" (click)="saveCategory()">
+
+          @if (isSaving) {
+          Saving...
+          } @else {
+          {{
+          isEditMode
+          ? 'Update Category'
+          : 'Create Category'
+          }}
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

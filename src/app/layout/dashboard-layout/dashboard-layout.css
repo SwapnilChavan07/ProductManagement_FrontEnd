@@ -1,0 +1,25 @@
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f6f8fb;
+}
+
+.sidebar-container {
+  width: 250px;
+  flex-shrink: 0;
+}
+
+.main-container {
+  flex: 1;
+  min-width: 0;
+}
+
+.header-container {
+  height: 70px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.content-container {
+  min-height: calc(100vh - 70px);
+}

@@ -1,0 +1,51 @@
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.dialog {
+  width: 400px;
+  max-width: 90%;
+  padding: 24px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.dialog h3 {
+  margin: 0 0 10px;
+}
+
+.dialog p {
+  margin: 0 0 20px;
+  color: #666;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.cancel-button,
+.delete-button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cancel-button {
+  border: 1px solid #ddd;
+  background: white;
+}
+
+.delete-button {
+  border: none;
+  background: #dc2626;
+  color: white;
+}

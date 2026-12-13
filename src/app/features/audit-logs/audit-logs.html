@@ -1,0 +1,146 @@
+<div class="audit-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Audit Logs</h1>
+      <p>Track product and inventory activities</p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="message error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (!isLoading) {
+
+    <div class="filters-card">
+
+      <div class="search-box">
+        🔍
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (input)="applyFilters()"
+          placeholder="Search audit logs..." />
+      </div>
+
+      <select
+        [(ngModel)]="selectedAction"
+        (change)="applyFilters()">
+
+        <option value="">All Actions</option>
+        <option value="Create">Create</option>
+        <option value="Update">Update</option>
+        <option value="Delete">Delete</option>
+        <option value="IncreaseStock">Increase Stock</option>
+        <option value="DecreaseStock">Decrease Stock</option>
+
+      </select>
+
+      @if (searchText || selectedAction) {
+        <button
+          class="clear-button"
+          (click)="clearFilters()">
+          Clear
+        </button>
+      }
+
+    </div>
+
+    <div class="log-summary">
+      <strong>{{ filteredLogs.length }}</strong>
+      <span>logs found</span>
+    </div>
+
+    @if (filteredLogs.length === 0) {
+
+      <div class="state-card">
+        <div class="state-icon">📋</div>
+        <h3>No audit logs found</h3>
+        <p>Try changing your search or filter.</p>
+      </div>
+
+    } @else {
+
+      <div class="audit-card">
+
+        <div class="table-container">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>ACTION</th>
+                <th>ENTITY</th>
+                <th>ENTITY ID</th>
+                <th>DESCRIPTION</th>
+                <th>DATE</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (log of filteredLogs; track log.id) {
+
+                <tr>
+
+                  <td>#{{ log.id }}</td>
+
+                  <td>
+                    <span
+                      class="action-badge"
+                      [class.create]="log.action === 'Create'"
+                      [class.update]="log.action === 'Update'"
+                      [class.delete]="log.action === 'Delete'"
+                      [class.stock]="
+                        log.action === 'IncreaseStock' ||
+                        log.action === 'DecreaseStock'
+                      ">
+                      {{ log.action }}
+                    </span>
+                  </td>
+
+                  <td>{{ log.entityName }}</td>
+
+                  <td>
+                    {{ log.entityId || '-' }}
+                  </td>
+
+                  <td>
+                    {{ log.description }}
+                  </td>
+
+                  <td>
+                    {{ log.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    }
+
+  }
+
+  @if (isLoading) {
+
+    <div class="state-card">
+      <div class="state-icon">⟳</div>
+      <h3>Loading audit logs...</h3>
+      <p>Please wait.</p>
+    </div>
+
+  }
+
+</div>

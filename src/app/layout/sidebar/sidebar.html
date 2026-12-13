@@ -1,0 +1,80 @@
+<div class="sidebar">
+
+  <div class="logo">
+    <div class="logo-icon">P</div>
+    <span>ProductManagement</span>
+  </div>
+
+  <nav class="navigation">
+
+    <div class="menu-section">
+      <span class="menu-title">MAIN</span>
+
+      <a routerLink="/dashboard" routerLinkActive="active" class="menu-item">
+        <span class="icon">▣</span>
+        <span>Dashboard</span>
+      </a>
+
+      <a routerLink="/products" routerLinkActive="active" class="menu-item">
+        <span class="icon">📦</span>
+        <span>Products</span>
+      </a>
+
+      <a routerLink="/categories" routerLinkActive="active" class="menu-item">
+        <span class="icon">▤</span>
+        <span>Categories</span>
+      </a>
+
+      <a routerLink="/brands" routerLinkActive="active" class="menu-item">
+        <span class="icon">◇</span>
+        <span>Brands</span>
+      </a>
+
+      <a routerLink="/suppliers" routerLinkActive="active" class="menu-item">
+        <span class="icon">♧</span>
+        <span>Suppliers</span>
+      </a>
+
+      <a routerLink="/change-password" routerLinkActive="active" class="menu-item">
+        <span class="icon">🔑</span>
+        <span>Change Password</span>
+      </a>
+
+    </div>
+
+    @if (isAdmin) {
+
+      <div class="menu-section">
+
+        <span class="menu-title">INVENTORY</span>
+
+        <a routerLink="/inventory" routerLinkActive="active" class="menu-item">
+          <span class="icon">▥</span>
+          <span>Inventory</span>
+        </a>
+
+        <a routerLink="/audit-logs" routerLinkActive="active" class="menu-item">
+          <span class="icon">◷</span>
+          <span>Audit Logs</span>
+        </a>
+
+      </div>
+
+    }
+
+  </nav>
+
+  <div class="sidebar-footer">
+
+    <div class="user-avatar">
+      {{ user?.email?.charAt(0)?.toUpperCase() }}
+    </div>
+
+    <div class="user-info">
+      <strong>{{ user?.email }}</strong>
+      <span>{{ user?.role }}</span>
+    </div>
+
+  </div>
+
+</div>  

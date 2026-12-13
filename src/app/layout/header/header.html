@@ -1,0 +1,273 @@
+<div class="header">
+
+  <div class="header-left">
+    <h2>Product Management</h2>
+  </div>
+
+  <div class="header-right">
+
+    <!-- Notifications -->
+    <div class="notification-menu">
+
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Notifications"
+        (click)="toggleNotificationMenu()">
+
+        🔔
+
+        @if (unreadCount > 0) {
+
+          <span class="notification-badge">
+            {{ unreadCount }}
+          </span>
+
+        }
+
+      </button>
+
+      @if (isNotificationOpen) {
+
+        <div class="notification-dropdown">
+
+          <div class="notification-header">
+
+            <div>
+
+              <strong>
+                Notifications
+              </strong>
+
+              @if (unreadCount > 0) {
+
+                <span>
+                  {{ unreadCount }} unread
+                </span>
+
+              } @else {
+
+                <span>
+                  All notifications are read
+                </span>
+
+              }
+
+            </div>
+
+          </div>
+
+          <div class="notification-divider"></div>
+
+          @if (notifications.length === 0) {
+
+            <div class="empty-notifications">
+
+              <div class="empty-icon">
+                ✓
+              </div>
+
+              <strong>
+                No notifications
+              </strong>
+
+              <p>
+                Everything looks good.
+              </p>
+
+            </div>
+
+          } @else {
+
+            <div class="notification-list">
+
+              @for (
+                notification of notifications;
+                track notification.id
+              ) {
+
+                <button
+                  type="button"
+                  class="notification-item"
+                  [class.read]="isRead(notification.id)"
+                  (click)="goToProduct(notification.id)">
+
+                  <div
+                    class="notification-icon"
+                    [class.critical]="notification.type === 'critical-stock'"
+                    [class.warning]="notification.type === 'low-stock'">
+
+                    @if (notification.type === 'critical-stock') {
+
+                      !
+
+                    } @else {
+
+                      ⚠
+
+                    }
+
+                  </div>
+
+                  <div class="notification-content">
+
+                    <div class="notification-title-row">
+
+                      <strong>
+                        {{ notification.title }}
+                      </strong>
+
+                      <span
+                        class="notification-priority"
+                        [class.critical-text]="notification.type === 'critical-stock'"
+                        [class.warning-text]="notification.type === 'low-stock'">
+
+                        {{
+                          notification.type === 'critical-stock'
+                            ? 'Critical'
+                            : 'Warning'
+                        }}
+
+                      </span>
+
+                    </div>
+
+                    <p>
+                      {{ notification.message }}
+                    </p>
+
+                  </div>
+
+                </button>
+
+              }
+
+            </div>
+
+            <!-- Mark All Read -->
+            @if (unreadCount > 0) {
+
+              <button
+                type="button"
+                class="mark-all-read"
+                (click)="markAllAsRead()">
+
+                Mark all as read
+
+              </button>
+
+            }
+
+            <button
+              type="button"
+              class="view-notifications"
+              (click)="goToProducts()">
+
+              View Products
+
+            </button>
+
+          }
+
+        </div>
+
+      }
+
+    </div>
+
+    <!-- Profile -->
+    <div class="profile-menu">
+
+      <button
+        type="button"
+        class="profile-button"
+        (click)="toggleProfileMenu()"
+        aria-label="Open profile menu">
+
+        <div class="avatar">
+          {{ user?.email?.charAt(0)?.toUpperCase() }}
+        </div>
+
+        <div class="profile-info">
+
+          <strong>
+            {{ user?.email }}
+          </strong>
+
+          <span>
+            {{ user?.role }}
+          </span>
+
+        </div>
+
+        <span class="dropdown-arrow">
+          ▾
+        </span>
+
+      </button>
+
+      @if (isProfileMenuOpen) {
+
+        <div class="profile-dropdown">
+
+          <div class="dropdown-user">
+
+            <div class="dropdown-avatar">
+              {{ user?.email?.charAt(0)?.toUpperCase() }}
+            </div>
+
+            <div>
+
+              <strong>
+                {{ user?.email }}
+              </strong>
+
+              <span>
+                {{ user?.role }}
+              </span>
+
+            </div>
+
+          </div>
+
+          <div class="dropdown-divider"></div>
+
+          <button
+            type="button"
+            class="dropdown-item"
+            (click)="goToChangePassword()">
+
+            <span class="dropdown-icon">
+              🔒
+            </span>
+
+            <span>
+              Change Password
+            </span>
+
+          </button>
+
+          <button
+            type="button"
+            class="dropdown-item logout-item"
+            (click)="logout()">
+
+            <span class="dropdown-icon">
+              ↪
+            </span>
+
+            <span>
+              Logout
+            </span>
+
+          </button>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+</div>

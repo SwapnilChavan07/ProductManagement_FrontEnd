@@ -1,0 +1,204 @@
+
+<app-toast
+  [message]="successMessage"
+  type="success"
+  (closed)="successMessage = ''">
+</app-toast>
+
+<app-toast
+  [message]="errorMessage"
+  type="error"
+  (closed)="errorMessage = ''">
+</app-toast>
+
+<div class="add-product-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Add Product</h1>
+      <p>Create a new product in your inventory</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+
+    <form #productForm="ngForm" (ngSubmit)="onSubmit(productForm)">
+
+      <div class="section">
+        <h2>Basic Information</h2>
+        <p class="section-description">
+          Enter the basic details of the product.
+        </p>
+
+        <div class="form-grid">
+
+          <div class="form-group full-width">
+            <label>Product Name <span>*</span></label>
+            <input
+              type="text"
+              name="name"
+              [(ngModel)]="product.name"
+              #name="ngModel"
+              required
+              minlength="2"
+              placeholder="Enter product name" />
+
+            @if (name.invalid && name.touched) {
+              <div class="error-message">
+                @if (name.errors?.['required']) {
+                  Product name is required.
+                }
+                @if (name.errors?.['minlength']) {
+                  Product name must be at least 2 characters.
+                }
+              </div>
+            }
+          </div>
+
+          <div class="form-group full-width">
+            <label>Description</label>
+            <textarea
+              name="description"
+              [(ngModel)]="product.description"
+              rows="4"
+              placeholder="Enter product description">
+            </textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Price <span>*</span></label>
+            <input
+              type="number"
+              name="price"
+              [(ngModel)]="product.price"
+              #price="ngModel"
+              required
+              min="0.01"
+              placeholder="Enter price" />
+
+            @if (price.invalid && price.touched) {
+              <div class="error-message">
+                @if (price.errors?.['required']) {
+                  Price is required.
+                }
+                @if (price.errors?.['min']) {
+                  Price must be greater than 0.
+                }
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Initial Stock <span>*</span></label>
+            <input
+              type="number"
+              name="stock"
+              [(ngModel)]="product.stock"
+              #stock="ngModel"
+              required
+              min="0"
+              placeholder="Enter stock quantity" />
+
+            @if (stock.invalid && stock.touched) {
+              <div class="error-message">
+                @if (stock.errors?.['required']) {
+                  Stock is required.
+                }
+                @if (stock.errors?.['min']) {
+                  Stock cannot be negative.
+                }
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Product Classification</h2>
+        <p class="section-description">
+          Select the brand, category and supplier.
+        </p>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Brand <span>*</span></label>
+            <select
+              name="brandId"
+              [(ngModel)]="product.brandId"
+              #brandId="ngModel"
+              required>
+              <option [ngValue]="null">Select Brand</option>
+              @for (brand of brands; track brand.id) {
+                <option [ngValue]="brand.id">
+                  {{ brand.name }}
+                </option>
+              }
+            </select>
+
+            @if (brandId.invalid && brandId.touched) {
+              <div class="error-message">
+                Please select a brand.
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Category <span>*</span></label>
+            <select
+              name="categoryId"
+              [(ngModel)]="product.categoryId"
+              #categoryId="ngModel"
+              required>
+              <option [ngValue]="null">Select Category</option>
+              @for (category of categories; track category.id) {
+                <option [ngValue]="category.id">
+                  {{ category.name }}
+                </option>
+              }
+            </select>
+
+            @if (categoryId.invalid && categoryId.touched) {
+              <div class="error-message">
+                Please select a category.
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Supplier</label>
+            <select
+              name="supplierId"
+              [(ngModel)]="product.supplierId">
+              <option [ngValue]="null">Select Supplier</option>
+              @for (supplier of suppliers; track supplier.id) {
+                <option [ngValue]="supplier.id">
+                  {{ supplier.name }}
+                </option>
+              }
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-button"
+          (click)="cancel()">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="save-button"
+          [disabled]="productForm.invalid || isSaving">
+          {{ isSaving ? 'Saving...' : 'Save Product' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

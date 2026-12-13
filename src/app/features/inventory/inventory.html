@@ -1,0 +1,736 @@
+<div class="inventory-page">
+
+    <!-- HEADER -->
+
+    <div class="page-header">
+
+        <div>
+            <h1>Inventory</h1>
+
+            <p>
+                Monitor product stock and inventory levels
+            </p>
+        </div>
+
+        <button class="products-button" (click)="router.navigate(['/products'])">
+
+            View Products
+
+        </button>
+
+    </div>
+
+
+    <!-- ERROR -->
+
+    @if (successMessage) {
+    <div class="message success-message">
+        {{ successMessage }}
+    </div>
+    }
+
+
+    <!-- LOADING -->
+
+    @if (isLoading) {
+
+    <div class="state-card">
+
+        <div class="state-icon">
+            ⟳
+        </div>
+
+        <h3>
+            Loading inventory...
+        </h3>
+
+        <p>
+            Please wait while inventory is being loaded.
+        </p>
+
+    </div>
+
+    }
+
+
+    @if (!isLoading) {
+
+    <!-- SUMMARY -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                📦
+            </div>
+
+            <div>
+                <span>Total Products</span>
+
+                <strong>
+                    {{ totalProducts }}
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                📊
+            </div>
+
+            <div>
+                <span>Total Stock</span>
+
+                <strong>
+                    {{ totalStock }}
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card warning">
+
+            <div class="stat-icon">
+                ⚠
+            </div>
+
+            <div>
+                <span>Low Stock</span>
+
+                <strong>
+                    {{ lowStockCount }}
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card danger">
+
+            <div class="stat-icon">
+                !
+            </div>
+
+            <div>
+                <span>Out of Stock</span>
+
+                <strong>
+                    {{ outOfStockCount }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- INVENTORY VALUE -->
+
+    <div class="inventory-value-card">
+
+        <div>
+            <span>Total Inventory Value</span>
+
+            <h2>
+                ₹{{ inventoryValue | number }}
+            </h2>
+        </div>
+
+        <div class="value-icon">
+            ₹
+        </div>
+
+    </div>
+
+
+    <div class="filters-card">
+
+        <div class="search-box">
+
+            <span class="search-icon">
+                🔍
+            </span>
+
+            <input type="text" [(ngModel)]="searchText" (input)="applyFilters()"
+                placeholder="Search product or brand..." />
+
+        </div>
+
+
+        <select [(ngModel)]="selectedStatus" (change)="applyFilters()">
+
+            <option value="">
+                All Status
+            </option>
+
+            <option value="In Stock">
+                In Stock
+            </option>
+
+            <option value="Low Stock">
+                Low Stock
+            </option>
+
+            <option value="Out of Stock">
+                Out of Stock
+            </option>
+
+        </select>
+
+
+        @if (searchText || selectedStatus) {
+
+        <button class="clear-button" (click)="clearFilters()">
+
+            Clear
+
+        </button>
+
+        }
+
+    </div>
+
+
+    <!-- SUMMARY -->
+
+    <div class="inventory-summary">
+
+        <strong>
+            {{ filteredProducts.length }}
+        </strong>
+
+        <span>
+            products found
+        </span>
+
+    </div>
+
+
+    <!-- EMPTY -->
+
+    @if (filteredProducts.length === 0) {
+
+    <div class="state-card">
+
+        <div class="state-icon">
+            📦
+        </div>
+
+        <h3>
+            No products found
+        </h3>
+
+        <p>
+            Try a different search.
+        </p>
+
+    </div>
+
+    }
+
+
+    <!-- TABLE -->
+
+    @if (filteredProducts.length > 0) {
+
+    <div class="inventory-card">
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>PRODUCT</th>
+
+                        <th>BRAND</th>
+
+                        <th>PRICE</th>
+
+                        <th>STOCK</th>
+
+                        <th>STATUS</th>
+
+                        <th>ACTION</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for (
+                    product of filteredProducts;
+                    track product.id
+                    ) {
+
+                    <tr>
+
+                        <td>
+                            #{{ product.id }}
+                        </td>
+
+
+                        <td>
+
+                            <div class="product-cell">
+
+                                <div class="product-icon">
+                                    📦
+                                </div>
+
+                                <strong>
+                                    {{ product.name }}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+                            {{
+                            product.brandName ||
+                            product.brand ||
+                            '-'
+                            }}
+                        </td>
+
+
+                        <td>
+                            ₹{{ product.price | number }}
+                        </td>
+
+
+                        <td>
+
+                            <strong>
+                                {{ product.stock }}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+
+                            <span class="status" [class.in-stock]="
+                        getStockStatus(product.stock)
+                        === 'In Stock'
+                      " [class.low-stock]="
+                        getStockStatus(product.stock)
+                        === 'Low Stock'
+                      " [class.out-stock]="
+                        getStockStatus(product.stock)
+                        === 'Out of Stock'
+                      ">
+
+                                {{ getStockStatus(product.stock) }}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <div class="action-buttons">
+
+                                <button class="adjust-button increase" (click)="openStockModal(product, 'increase')">
+                                    + Stock
+                                </button>
+
+                                <button class="adjust-button decrease" (click)="openStockModal(product, 'decrease')">
+                                    − Stock
+                                </button>
+
+                                <button class="history-button" (click)="openHistoryModal(product)">
+                                    History
+                                </button>
+
+                                <button class="view-button" (click)="viewProduct(product.id)">
+                                    View
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    }
+
+    }
+
+    @if (isAdjustmentModalOpen) {
+
+    <div class="modal-overlay" (click)="closeStockModal()">
+
+        <div class="stock-modal" (click)="$event.stopPropagation()">
+
+            <div class="modal-header">
+
+                <div>
+                    <h2>
+                        {{
+                        adjustmentType === 'increase'
+                        ? 'Increase Stock'
+                        : 'Decrease Stock'
+                        }}
+                    </h2>
+
+                    <p>
+                        Update inventory stock
+                    </p>
+                </div>
+
+                <button class="modal-close" type="button" (click)="closeStockModal()">
+                    ×
+                </button>
+
+            </div>
+
+            @if (adjustmentErrorMessage) {
+
+            <div class="adjustment-error">
+                {{ adjustmentErrorMessage }}
+            </div>
+
+            }
+
+            @if (selectedProduct) {
+
+            <div class="product-summary">
+
+                <div class="modal-product-icon">
+                    📦
+                </div>
+
+                <div>
+
+                    <strong>
+                        {{ selectedProduct.name }}
+                    </strong>
+
+                    <span>
+                        Current Stock:
+                        <b>{{ selectedProduct.stock }}</b>
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Adjustment Type
+                </label>
+
+                <div class="adjustment-type">
+
+                    <button type="button" [class.selected]="
+                adjustmentType === 'increase'
+              " (click)="adjustmentType = 'increase'">
+
+                        + Increase
+
+                    </button>
+
+                    <button type="button" [class.selected]="
+                adjustmentType === 'decrease'
+              " (click)="adjustmentType = 'decrease'">
+
+                        − Decrease
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="stockQuantity">
+                    Quantity
+                </label>
+
+                <input id="stockQuantity" type="number" min="1" step="1" [(ngModel)]="adjustmentQuantity"
+                    placeholder="Enter quantity" />
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="stockReason">
+                    Reason
+                    <span>(Optional)</span>
+                </label>
+
+                <textarea id="stockReason" rows="3" [(ngModel)]="adjustmentReason"
+                    placeholder="Example: New stock received">
+          </textarea>
+
+            </div>
+
+            <div class="stock-preview">
+
+                <span>
+                    New Stock
+                </span>
+
+                <strong [class.decrease-value]="
+              adjustmentType === 'decrease'
+            ">
+
+                    {{
+                    adjustmentType === 'increase'
+                    ? selectedProduct.stock +
+                    (adjustmentQuantity || 0)
+                    : selectedProduct.stock -
+                    (adjustmentQuantity || 0)
+                    }}
+
+                </strong>
+
+            </div>
+
+            <div class="modal-actions">
+
+                <button type="button" class="cancel-button" [disabled]="isSavingAdjustment" (click)="closeStockModal()">
+                    Cancel
+                </button>
+
+                <button type="button" class="save-adjustment-button" [class.decrease-save]="
+              adjustmentType === 'decrease'
+            " [disabled]="isSavingAdjustment" (click)="saveStockAdjustment()">
+
+                    @if (isSavingAdjustment) {
+                    Saving...
+                    } @else {
+                    {{
+                    adjustmentType === 'increase'
+                    ? 'Increase Stock'
+                    : 'Decrease Stock'
+                    }}
+                    }
+
+                </button>
+
+            </div>
+
+            }
+
+        </div>
+
+    </div>
+
+    }
+
+    @if (isHistoryModalOpen) {
+
+<div
+    class="modal-overlay"
+    (click)="closeHistoryModal()">
+
+    <div
+        class="history-modal"
+        (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+
+            <div>
+                <h2>Inventory History</h2>
+
+                <p>
+                    {{ historyProduct?.name }}
+                </p>
+            </div>
+
+            <button
+                class="modal-close"
+                type="button"
+                (click)="closeHistoryModal()">
+                ×
+            </button>
+
+        </div>
+
+        @if (historyErrorMessage) {
+
+        <div class="adjustment-error">
+            {{ historyErrorMessage }}
+        </div>
+
+        }
+
+        @if (isHistoryLoading) {
+
+        <div class="history-state">
+
+            <div class="history-icon">
+                ⟳
+            </div>
+
+            <h3>
+                Loading history...
+            </h3>
+
+            <p>
+                Please wait.
+            </p>
+
+        </div>
+
+        }
+
+        @if (
+            !isHistoryLoading &&
+            !historyErrorMessage &&
+            inventoryHistory.length === 0
+        ) {
+
+        <div class="history-state">
+
+            <div class="history-icon">
+                📋
+            </div>
+
+            <h3>
+                No history found
+            </h3>
+
+            <p>
+                No stock adjustments found.
+            </p>
+
+        </div>
+
+        }
+
+        @if (
+            !isHistoryLoading &&
+            inventoryHistory.length > 0
+        ) {
+
+        <div class="history-table-container">
+
+            <table class="history-table">
+
+                <thead>
+
+                    <tr>
+                        <th>DATE</th>
+                        <th>TYPE</th>
+                        <th>CHANGE</th>
+                        <th>PREVIOUS</th>
+                        <th>NEW STOCK</th>
+                        <th>REASON</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for (
+                        history of inventoryHistory;
+                        track history.id
+                    ) {
+
+                    <tr>
+
+                        <td>
+                            {{
+                                history.createdAt
+                                | date:'dd MMM yyyy, hh:mm a'
+                            }}
+                        </td>
+
+                        <td>
+
+                            <span
+                                class="history-type"
+                                [class.history-increase]="
+                                    history.changeType === 'Increase'
+                                "
+                                [class.history-decrease]="
+                                    history.changeType === 'Decrease'
+                                ">
+
+                                {{ history.changeType }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <strong
+                                [class.change-increase]="
+                                    history.changeType === 'Increase'
+                                "
+                                [class.change-decrease]="
+                                    history.changeType === 'Decrease'
+                                ">
+
+                                {{
+                                    history.changeType === 'Increase'
+                                        ? '+'
+                                        : '-'
+                                }}{{ history.quantityChanged }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+                            {{ history.previousStock }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ history.newStock }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ history.reason || '-' }}
+                        </td>
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        }
+
+    </div>
+
+</div>
+
+}
+
+</div>

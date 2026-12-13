@@ -1,0 +1,172 @@
+<div class="edit-product-page">
+
+  <div class="page-header">
+
+    <div>
+      <h1>Edit Product</h1>
+      <p>Update product information</p>
+    </div>
+
+    <button
+      type="button"
+      class="back-button"
+      (click)="cancel()">
+
+      ← Back to Products
+
+    </button>
+
+  </div>
+
+  @if (isLoading) {
+
+    <div class="loading">
+      Loading product...
+    </div>
+
+  }
+
+  @if (errorMessage && !isLoading) {
+
+    <div class="error-state">
+
+      <div class="error-icon">
+        ⚠️
+      </div>
+
+      <h2>
+        {{ errorMessage }}
+      </h2>
+
+      <p>
+        The requested product could not be loaded.
+      </p>
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="cancel()">
+
+        ← Back to Products
+
+      </button>
+
+    </div>
+
+  }
+
+  @if (successMessage) {
+
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+
+  }
+
+  @if (!isLoading && !errorMessage) {
+
+    <div class="form-card">
+
+      <form (ngSubmit)="updateProduct()">
+
+        <div class="form-group">
+
+          <label for="name">
+            Product Name
+          </label>
+
+          <input
+            id="name"
+            type="text"
+            name="name"
+            [(ngModel)]="product.name"
+            placeholder="Enter product name"
+            required />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="description">
+            Description
+          </label>
+
+          <textarea
+            id="description"
+            name="description"
+            [(ngModel)]="product.description"
+            placeholder="Enter product description"
+            rows="4">
+          </textarea>
+
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+
+            <label for="price">
+              Price
+            </label>
+
+            <input
+              id="price"
+              type="number"
+              name="price"
+              [(ngModel)]="product.price"
+              min="0"
+              required />
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="stock">
+              Stock
+            </label>
+
+            <input
+              id="stock"
+              type="number"
+              name="stock"
+              [(ngModel)]="product.stock"
+              min="0"
+              required />
+
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="cancel()">
+
+            Cancel
+
+          </button>
+
+          <button
+            type="submit"
+            class="save-button"
+            [disabled]="isSaving">
+
+            @if (isSaving) {
+              Updating...
+            } @else {
+              Update Product
+            }
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  }
+
+</div>

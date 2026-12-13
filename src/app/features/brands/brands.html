@@ -1,0 +1,328 @@
+<div class="brands-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h1>Brands</h1>
+      <p>Manage product brands</p>
+    </div>
+
+    <button
+      class="primary-button"
+      (click)="openAddForm()">
+      + Add Brand
+    </button>
+  </div>
+
+  <!-- MESSAGES -->
+  @if (errorMessage) {
+    <div class="message error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="message success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- SEARCH -->
+  <div class="filters-card">
+    <div class="search-box">
+      <span>🔍</span>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        (input)="applySearch()"
+        placeholder="Search brands..." />
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  @if (isLoading) {
+    <div class="state-card">
+      <div class="state-icon">⟳</div>
+      <h3>Loading brands...</h3>
+      <p>Please wait while brands are being loaded.</p>
+    </div>
+  }
+
+  <!-- CONTENT -->
+  @if (!isLoading) {
+
+    <div class="brands-summary">
+      <strong>{{ filteredBrands.length }}</strong>
+      <span>brands found</span>
+    </div>
+
+    <!-- EMPTY -->
+    @if (filteredBrands.length === 0) {
+
+      <div class="state-card">
+        <div class="state-icon">🏷️</div>
+
+        <h3>No brands found</h3>
+
+        <p>
+          {{
+            searchText
+              ? 'Try a different search.'
+              : 'Create your first brand.'
+          }}
+        </p>
+
+        @if (!searchText) {
+          <button
+            class="primary-button"
+            (click)="openAddForm()">
+            + Add Brand
+          </button>
+        }
+      </div>
+
+    }
+
+    <!-- TABLE -->
+    @if (filteredBrands.length > 0) {
+
+      <div class="brands-card">
+
+        <div class="table-container">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>BRAND NAME</th>
+                <th>DESCRIPTION</th>
+                <th>PRODUCTS</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (
+                brand of filteredBrands;
+                track brand.id
+              ) {
+
+                <tr>
+
+                  <!-- ID -->
+                  <td>
+                    #{{ brand.id }}
+                  </td>
+
+                  <!-- NAME -->
+                  <td>
+                    <div class="brand-cell">
+
+                      <div class="brand-icon">
+                        🏷️
+                      </div>
+
+                      <strong>
+                        {{ brand.name }}
+                      </strong>
+
+                    </div>
+                  </td>
+
+                  <!-- DESCRIPTION -->
+                  <td>
+                    <span class="description">
+                      {{ brand.description || '-' }}
+                    </span>
+                  </td>
+
+                  <!-- PRODUCTS -->
+                  <td>
+                    {{ brand.productCount }}
+                  </td>
+
+                  <!-- STATUS -->
+                  <td>
+
+                    <button
+                      type="button"
+                      class="status-button"
+                      [class.active]="brand.isActive"
+                      [class.inactive]="!brand.isActive"
+                      (click)="toggleBrandStatus(brand)">
+
+                      {{
+                        brand.isActive
+                          ? 'Active'
+                          : 'Inactive'
+                      }}
+
+                    </button>
+
+                  </td>
+
+                  <!-- ACTIONS -->
+                  <td>
+
+                    <div class="action-buttons">
+
+                      <button
+                        class="action-button edit-action"
+                        (click)="openEditForm(brand.id)">
+                        Edit
+                      </button>
+
+                      <button
+                        class="action-button delete-action"
+                        (click)="deleteBrand(brand.id)">
+                        Delete
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    }
+
+  }
+
+  @if (isFormOpen) {
+
+  <div class="modal-overlay" (click)="closeForm()">
+
+    <div
+      class="brand-modal"
+      (click)="$event.stopPropagation()">
+
+      <!-- MODAL HEADER -->
+
+      <div class="modal-header">
+
+        <div>
+          <h2>
+            {{ isEditMode ? 'Edit Brand' : 'Add Brand' }}
+          </h2>
+
+          <p>
+            {{
+              isEditMode
+                ? 'Update brand information'
+                : 'Create a new product brand'
+            }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          [disabled]="isSaving"
+          (click)="closeForm()">
+          ×
+        </button>
+
+      </div>
+
+
+      <!-- MODAL BODY -->
+
+      <div class="modal-body">
+
+        <!-- BRAND NAME -->
+
+        <div class="form-group">
+
+          <label>
+            Brand Name <span>*</span>
+          </label>
+
+          <input
+            type="text"
+            [(ngModel)]="brandForm.name"
+            placeholder="Enter brand name" />
+
+        </div>
+
+
+        <!-- DESCRIPTION -->
+
+        <div class="form-group">
+
+          <label>
+            Description
+          </label>
+
+          <textarea
+            [(ngModel)]="brandForm.description"
+            rows="4"
+            placeholder="Enter brand description">
+          </textarea>
+
+        </div>
+
+
+        <!-- ERROR -->
+
+        @if (errorMessage) {
+
+          <div class="form-error">
+            {{ errorMessage }}
+          </div>
+
+        }
+
+
+        <!-- ACTIONS -->
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="cancel-button"
+            [disabled]="isSaving"
+            (click)="closeForm()">
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="save-button"
+            [disabled]="isSaving"
+            (click)="saveBrand()">
+
+            {{
+              isSaving
+                ? 'Saving...'
+                : isEditMode
+                  ? 'Update Brand'
+                  : 'Create Brand'
+            }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+</div>

@@ -1,0 +1,150 @@
+<div class="login-page">
+
+  <div class="login-card">
+
+    <!-- Logo / Header -->
+    <div class="login-header">
+
+      <div class="logo">
+        P
+      </div>
+
+      <h1>ProductManagement</h1>
+
+      <p>Sign in to your account</p>
+
+    </div>
+
+
+    <!-- Error Message -->
+    @if (errorMessage) {
+
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    }
+
+
+    <!-- Login Form -->
+    <form (ngSubmit)="onLogin()">
+
+      <!-- Email -->
+      <div class="form-group">
+
+        <label for="email">
+          Email
+        </label>
+
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+          required />
+
+      </div>
+
+
+      <!-- Password -->
+      <div class="form-group">
+
+        <label for="password">
+          Password
+        </label>
+
+        <div class="password-field">
+
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required />
+
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+
+            @if (showPassword) {
+              👁
+            } @else {
+              👁
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- Login Button -->
+      <button
+        type="submit"
+        class="login-button"
+        [disabled]="isLoading">
+
+        @if (isLoading) {
+          Signing in...
+        } @else {
+          Sign In
+        }
+
+      </button>
+
+    </form>
+
+
+    <!-- Forgot Password -->
+    <div class="forgot-link">
+
+      <button
+        type="button"
+        (click)="goToForgotPassword()">
+
+        Forgot Password?
+
+      </button>
+
+    </div>
+
+
+    <!-- Register Link -->
+    <div class="register-link">
+
+      <span>
+        Don't have an account?
+      </span>
+
+      <button
+        type="button"
+        (click)="goToRegister()">
+
+        Register
+
+      </button>
+
+    </div>
+
+
+    <!-- Demo Information -->
+    <div class="demo-info">
+
+      <p>Admin Login</p>
+
+      <span>
+        admin@productmanagement.com
+      </span>
+
+    </div>
+
+  </div>
+
+</div>
